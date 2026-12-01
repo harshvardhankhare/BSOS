@@ -91,7 +91,7 @@ def update_product(
     product = db.scalar(select(Product).where(Product.id == product_id, Product.business_id == principal.business_id))
     if product is None:
         raise HTTPException(status_code=404, detail="Product not found")
-    for key, value in payload.model_dump(exclude_unset=True).items():
+    for key, value in payload.model_dump(exclude_unset=True, exclude_none=True).items():
         setattr(product, key, value)
     db.commit()
     db.refresh(product)

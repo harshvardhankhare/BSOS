@@ -15,11 +15,13 @@ For local development without Docker, create a Python 3.12 environment, install 
 - `POST /api/v1/auth/register` creates a business and its owner account.
 - `POST /api/v1/auth/login` issues short-lived access and rotating refresh tokens.
 - `POST /api/v1/auth/refresh` rotates a refresh token; `POST /api/v1/auth/logout` revokes it.
-- `/api/v1/products` manages catalog items; stock changes are recorded through `/api/v1/products/{id}/stock-adjustments`.
-- `/api/v1/invoices` creates and lists invoices. Creating an invoice reserves/decrements stock atomically and records invoice lines.
+- `/api/v1/products` manages catalog items with cost price, selling price, unit, on-hand quantity, and reorder level; stock changes are recorded through `/api/v1/products/{id}/stock-adjustments`.
+- `/api/v1/invoices` creates and lists bills/invoices. Creating one uses each product's selling price by default, decrements stock atomically, and records invoice lines. Quantities support up to three decimal places for units such as kg and litres.
 - `/api/v1/staff` manages business staff records.
 
 Every business record is scoped to the authenticated membership. Money uses integer minor units (for example, paise) and each business has an explicit ISO currency. API errors use standard HTTP status codes. Schema changes are managed with Alembic.
+
+Product units currently accept `piece`, `kg`, `g`, `tonne`, `litre`, `ml`, `metre`, `cm`, `dozen`, `pack`, and `box`. Stock and bill quantities support up to three decimal places. Product cost and selling prices are stored per selected unit in the business currency's minor unit (for INR, paise). A bill line can omit `unit_price` to use the product's current selling price; the price and product name are copied onto the bill line so later catalog edits do not change an existing bill.
 
 ## Production deployment notes
 

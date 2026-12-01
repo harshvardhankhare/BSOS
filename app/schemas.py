@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -36,18 +37,20 @@ class ProductCreate(BaseModel):
     name: str = Field(min_length=1, max_length=160)
     sku: str = Field(min_length=1, max_length=64)
     description: str | None = None
-    unit: str = Field(default="piece", max_length=24)
-    unit_price: int = Field(ge=0)
-    quantity_on_hand: int = Field(default=0, ge=0)
-    reorder_level: int = Field(default=0, ge=0)
+    unit: Literal["piece", "kg", "g", "tonne", "litre", "ml", "metre", "cm", "dozen", "pack", "box"] = "piece"
+    cost_price: int = Field(ge=0, description="Cost per unit in the business currency's minor unit")
+    selling_price: int = Field(ge=0, description="Selling price per unit in the business currency's minor unit")
+    quantity_on_hand: Decimal = Field(default=Decimal("0"), ge=0, max_digits=14, decimal_places=3)
+    reorder_level: Decimal = Field(default=Decimal("0"), ge=0, max_digits=14, decimal_places=3)
 
 
 class ProductUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=160)
     description: str | None = None
-    unit: str | None = Field(default=None, max_length=24)
-    unit_price: int | None = Field(default=None, ge=0)
-    reorder_level: int | None = Field(default=None, ge=0)
+    unit: Literal["piece", "kg", "g", "tonne", "litre", "ml", "metre", "cm", "dozen", "pack", "box"] | None = None
+    cost_price: int | None = Field(default=None, ge=0)
+    selling_price: int | None = Field(default=None, ge=0)
+    reorder_level: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=3)
     is_active: bool | None = None
 
 
@@ -57,15 +60,16 @@ class ProductOut(ORMModel):
     sku: str
     description: str | None
     unit: str
-    unit_price: int
-    quantity_on_hand: int
-    reorder_level: int
+    cost_price: int
+    selling_price: int
+    quantity_on_hand: Decimal
+    reorder_level: Decimal
     is_active: bool
     created_at: datetime
 
 
 class StockAdjustment(BaseModel):
-    quantity_delta: int = Field(ne=0)
+    quantity_delta: Decimal = Field(ne=0, max_digits=14, decimal_places=3)
     reason: Literal["restock", "correction", "damage", "return"]
     note: str | None = None
 
@@ -73,7 +77,7 @@ class StockAdjustment(BaseModel):
 class StockMovementOut(ORMModel):
     id: str
     product_id: str
-    quantity_delta: int
+    quantity_delta: Decimal
     reason: str
     reference: str | None
     note: str | None
@@ -83,7 +87,7 @@ class StockMovementOut(ORMModel):
 
 class InvoiceLineIn(BaseModel):
     product_id: str
-    quantity: int = Field(gt=0)
+    quantity: Decimal = Field(gt=0, max_digits=14, decimal_places=3)
     unit_price: int | None = Field(default=None, ge=0)
 
 
@@ -98,7 +102,7 @@ class InvoiceLineOut(ORMModel):
     id: str
     product_id: str
     description: str
-    quantity: int
+    quantity: Decimal
     unit_price: int
     line_total: int
 

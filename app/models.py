@@ -1,7 +1,8 @@
 from datetime import date, datetime
+from decimal import Decimal
 from uuid import uuid4
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -61,9 +62,10 @@ class Product(TimestampMixin, Base):
     sku: Mapped[str] = mapped_column(String(64), index=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     unit: Mapped[str] = mapped_column(String(24), default="piece")
-    unit_price: Mapped[int] = mapped_column(Integer)
-    quantity_on_hand: Mapped[int] = mapped_column(Integer, default=0)
-    reorder_level: Mapped[int] = mapped_column(Integer, default=0)
+    cost_price: Mapped[int] = mapped_column(Integer)
+    selling_price: Mapped[int] = mapped_column(Integer)
+    quantity_on_hand: Mapped[Decimal] = mapped_column(Numeric(14, 3), default=Decimal("0"))
+    reorder_level: Mapped[Decimal] = mapped_column(Numeric(14, 3), default=Decimal("0"))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
@@ -72,7 +74,7 @@ class StockMovement(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     business_id: Mapped[str] = mapped_column(ForeignKey("businesses.id", ondelete="CASCADE"), index=True)
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id", ondelete="RESTRICT"), index=True)
-    quantity_delta: Mapped[int] = mapped_column(Integer)
+    quantity_delta: Mapped[Decimal] = mapped_column(Numeric(14, 3))
     reason: Mapped[str] = mapped_column(String(32))
     reference: Mapped[str | None] = mapped_column(String(64), nullable=True)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -103,7 +105,7 @@ class InvoiceLine(Base):
     invoice_id: Mapped[str] = mapped_column(ForeignKey("invoices.id", ondelete="CASCADE"), index=True)
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id", ondelete="RESTRICT"))
     description: Mapped[str] = mapped_column(String(160))
-    quantity: Mapped[int] = mapped_column(Integer)
+    quantity: Mapped[Decimal] = mapped_column(Numeric(14, 3))
     unit_price: Mapped[int] = mapped_column(Integer)
     line_total: Mapped[int] = mapped_column(Integer)
     invoice: Mapped[Invoice] = relationship(back_populates="lines")

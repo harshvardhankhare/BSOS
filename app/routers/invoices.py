@@ -1,3 +1,5 @@
+from decimal import Decimal, ROUND_HALF_UP
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
@@ -29,7 +31,7 @@ def create_invoice(
     principal: Principal = Depends(current_principal),
     db: Session = Depends(get_db),
 ) -> Invoice:
-    requested: dict[str, int] = {}
+    requested: dict[str, Decimal] = {}
     for line in payload.lines:
         requested[line.product_id] = requested.get(line.product_id, 0) + line.quantity
     products = list(db.scalars(
@@ -50,8 +52,8 @@ def create_invoice(
     subtotal = 0
     for item in payload.lines:
         product = by_id[item.product_id]
-        price = product.unit_price if item.unit_price is None else item.unit_price
-        total = price * item.quantity
+        price = product.selling_price if item.unit_price is None else item.unit_price
+        total = int((Decimal(price) * item.quantity).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
         subtotal += total
         line_rows.append(InvoiceLine(
             product_id=product.id, description=product.name, quantity=item.quantity,
