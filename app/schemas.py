@@ -102,6 +102,7 @@ class InvoiceLineOut(ORMModel):
     id: str
     product_id: str
     description: str
+    unit: str | None
     quantity: Decimal
     unit_price: int
     line_total: int
@@ -118,6 +119,30 @@ class InvoiceOut(ORMModel):
     total: int
     issued_at: datetime
     lines: list[InvoiceLineOut]
+
+
+class DashboardItem(BaseModel):
+    product_id: str
+    name: str
+    unit: str | None
+    quantity_sold: Decimal
+    sales_total: int
+    profit: int | None
+    profit_complete: bool
+
+
+class SalesDashboard(BaseModel):
+    period: Literal["today", "7d", "15d", "1m"]
+    start_date: date
+    end_date: date
+    timezone: str
+    currency: str
+    products_sold: int
+    sales_total: int
+    profit: int | None
+    profit_complete: bool
+    items: list[DashboardItem]
+    most_sold_items: list[DashboardItem]
 
 
 class StaffCreate(BaseModel):

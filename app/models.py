@@ -105,8 +105,10 @@ class InvoiceLine(Base):
     invoice_id: Mapped[str] = mapped_column(ForeignKey("invoices.id", ondelete="CASCADE"), index=True)
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id", ondelete="RESTRICT"))
     description: Mapped[str] = mapped_column(String(160))
+    unit: Mapped[str | None] = mapped_column(String(24), nullable=True)
     quantity: Mapped[Decimal] = mapped_column(Numeric(14, 3))
     unit_price: Mapped[int] = mapped_column(Integer)
+    cost_price: Mapped[int | None] = mapped_column(Integer, nullable=True)
     line_total: Mapped[int] = mapped_column(Integer)
     invoice: Mapped[Invoice] = relationship(back_populates="lines")
 

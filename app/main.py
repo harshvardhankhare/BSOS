@@ -6,7 +6,7 @@ from sqlalchemy import text
 
 from app.core.config import settings
 from app.core.database import engine
-from app.routers import auth, invoices, products, staff
+from app.routers import auth, dashboard, invoices, products, staff
 
 logging.basicConfig(level=settings.log_level.upper())
 app = FastAPI(title=settings.app_name, version="0.1.0", description="Business operations API for MSMEs")
@@ -23,6 +23,7 @@ app.include_router(auth.router, prefix=settings.api_prefix)
 app.include_router(products.router, prefix=settings.api_prefix)
 app.include_router(invoices.router, prefix=settings.api_prefix)
 app.include_router(staff.router, prefix=settings.api_prefix)
+app.include_router(dashboard.router, prefix=settings.api_prefix)
 
 
 @app.get("/health", tags=["operations"])

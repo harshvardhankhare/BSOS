@@ -56,8 +56,8 @@ def create_invoice(
         total = int((Decimal(price) * item.quantity).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
         subtotal += total
         line_rows.append(InvoiceLine(
-            product_id=product.id, description=product.name, quantity=item.quantity,
-            unit_price=price, line_total=total,
+            product_id=product.id, description=product.name, unit=product.unit,
+            quantity=item.quantity, unit_price=price, cost_price=product.cost_price, line_total=total,
         ))
     # Serialize invoice number allocation per business to avoid duplicate numbers under concurrency.
     db.scalar(select(Business).where(Business.id == principal.business_id).with_for_update())
